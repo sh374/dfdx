@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-2xl w-full max-w-md transform transition duration-500 hover:scale-105" x-data="currencyConverter()" x-cloak>
+        <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-8" x-text="translations[language].title">Currency Converter</h1>
+
+        <div class="mb-6">
+            <label for="languageSelect" class="block text-gray-700 text-sm font-bold mb-2" x-text="translations[language].selectLanguage"></label>
+            <select id="languageSelect" x-model="language" @change="changeLanguage" class="block appearance-none w-full bg-white border border-gray-300 hover:border-gray-400 px-4 py-3 pr-8 rounded shadow-sm leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="en">English</option>
+                <option value="he">עברית</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+
+        <div class="mb-6">
+            <label for="amount" class="block text-gray-700 text-sm font-bold mb-2" x-text="translations[language].amount"></label>
+            <input type="number" id="amount" x-model.number="amount" @input="convert" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+
+        <div class="mb-6">
+            <label for="fromCurrency" class="block text-gray-700 text-sm font-bold mb-2" x-text="translations[language].fromCurrency"></label>
+            <select id="fromCurrency" x-model="fromCurrency" @change="convert" class="block appearance-none w-full bg-white border border-gray-300 hover:border-gray-400 px-4 py-3 pr-8 rounded shadow-sm leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <template x-for="currency in currencies" :key="currency.code">
+                    <option :value="currency.code" x-text="`${currency.name} (${currency.code})`"></option>
+                </template>
+            </select>
+        </div>
+
+        <div class="mb-8">
+            <label for="toCurrency" class="block text-gray-700 text-sm font-bold mb-2" x-text="translations[language].toCurrency"></label>
+            <select id="toCurrency" x-model="toCurrency" @change="convert" class="block appearance-none w-full bg-white border border-gray-300 hover:border-gray-400 px-4 py-3 pr-8 rounded shadow-sm leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <template x-for="currency in currencies" :key="currency.code">
+                    <option :value="currency.code" x-text="`${currency.name} (${currency.code})`"></option>
+                </template>
+            </select>
+        </div>
+
+        <div class="text-center text-3xl font-extrabold text-blue-600">
+            <span x-text="convertedAmount.toFixed(2)"></span> <span x-text="toCurrency"></span>
+        </div>
+    </div>
+
+    <script>
+        function currencyConverter() {
+            return {
+                amount: 1,
+                fromCurrency: 'USD',
+                toCurrency: 'EUR',
+                convertedAmount: 0,
+                language: 'en',
+                currencies: [
+                    { code: 'USD', name: 'US Dollar' },
+                    { code: 'EUR', name: 'Euro' },
+                    { code: 'GBP', name: 'British Pound' },
+                    { code: 'JPY', name: 'Japanese Yen' },
+                    { code: 'CAD', name: 'Canadian Dollar' },
+                    { code: 'ILS', name: 'Shekel' }
+                ],
+                exchangeRates: {
+                    'USD': { 'EUR': 0.85, 'GBP': 0.73, 'JPY': 110.00, 'CAD': 1.25, 'ILS': 3.25 },
+                    'EUR': { 'USD': 1.18, 'GBP': 0.86, 'JPY': 129.41, 'CAD': 1.47, 'ILS': 3.82 },
+                    'GBP': { 'USD': 1.37, 'EUR': 1.16, 'JPY': 150.00, 'CAD': 1.71, 'ILS': 4.45 },
+                    'JPY': { 'USD': 0.0091, 'EUR': 0.0077, 'GBP': 0.0067, 'CAD': 0.011, 'ILS': 0.029 },
+                    'CAD': { 'USD': 0.80, 'EUR': 0.68, 'GBP': 0.58, 'JPY': 88.00, 'ILS': 2.60 },
+                    'ILS': { 'USD': 0.31, 'EUR': 0.26, 'GBP': 0.22, 'JPY': 34.00, 'CAD': 0.38 }
+                },
+                translations: {
+                    en: {
+                        title: 'Currency Converter',
+                        selectLanguage: 'Select Language:',
+                        amount: 'Amount:',
+                        fromCurrency: 'From Currency:',
+                        toCurrency: 'To Currency:'
+                    },
+                    he: {
+                        title: 'ממיר מטבעות',
+                        selectLanguage: 'בחר שפה:',
+                        amount: 'כמות:',
+                        fromCurrency: 'ממטבע:',
+                        toCurrency: 'למטבע:'
+                    },
+                    ar: {
+                        title: 'محول العملات',
+                        selectLanguage: 'اختر اللغة:',
+                        amount: 'المبلغ:',
+                        fromCurrency: 'من عملة:',
+                        toCurrency: 'إلى عملة:'
+                    }
+                },
+
+                init() {
+                    this.convert();
+                },
+
+                changeLanguage() {
+                    // No specific action needed here as Alpine.js reactivity handles UI updates
+                },
+
+                convert() {
+                    if (this.fromCurrency === this.toCurrency) {
+                        this.convertedAmount = this.amount;
+                        return;
+                    }
+
+                    const rate = this.exchangeRates[this.fromCurrency][this.toCurrency];
+                    if (rate) {
+                        this.convertedAmount = this.amount * rate;
+                    } else {
+                        // Handle cases where direct conversion rate might not be available
+                        // For simplicity, we'll convert via USD as an intermediary if direct is not found
+                        if (this.exchangeRates[this.fromCurrency]['USD'] && this.exchangeRates['USD'][this.toCurrency]) {
+                            const toUsd = this.amount * this.exchangeRates[this.fromCurrency]['USD'];
+                            this.convertedAmount = toUsd * this.exchangeRates['USD'][this.toCurrency];
+                        } else {
+                            this.convertedAmount = 0; // Or show an error
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
